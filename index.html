@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cybercrimeinfo Quiz - Week 22-2026</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;400;600;700&display=swap');
+
+        :root {
+            --bg: #0a0e17;
+            --surface: #111827;
+            --surface-hover: #1a2234;
+            --border: #1e293b;
+            --accent: #f59e0b;
+            --accent-glow: rgba(245, 158, 11, 0.15);
+            --correct: #10b981;
+            --correct-bg: rgba(16, 185, 129, 0.1);
+            --wrong: #ef4444;
+            --wrong-bg: rgba(239, 68, 68, 0.1);
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --text-muted: #64748b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        header .badge {
+            display: inline-block;
+            background: var(--accent-glow);
+            color: var(--accent);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.35rem 1rem;
+            border-radius: 100px;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            margin-bottom: 1rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p { color: var(--text-dim); font-size: 1rem; }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .score-display {
+            text-align: right;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            margin-bottom: 1.5rem;
+        }
+
+        .question-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .question-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--accent);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.75rem;
+        }
+
+        .question-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.85rem 1.1rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: left;
+            width: 100%;
+            color: var(--text);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .option:hover:not(:disabled) {
+            background: var(--surface-hover);
+            border-color: var(--accent);
+        }
+
+        .option-letter {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            min-width: 22px;
+            text-align: center;
+            padding: 0.2rem 0.4rem;
+            background: var(--border);
+            border-radius: 4px;
+            transition: all 0.15s ease;
+        }
+
+        .option.correct {
+            background: var(--correct-bg);
+            border-color: var(--correct);
+        }
+
+        .option.correct .option-letter {
+            background: var(--correct);
+            color: white;
+        }
+
+        .option.wrong {
+            background: var(--wrong-bg);
+            border-color: var(--wrong);
+        }
+
+        .option.wrong .option-letter {
+            background: var(--wrong);
+            color: white;
+        }
+
+        .option:disabled { cursor: default; }
+
+        .explanation {
+            margin-top: 1rem;
+            padding: 0.9rem 1.1rem;
+            background: rgba(245, 158, 11, 0.08);
+            border-left: 3px solid var(--accent);
+            border-radius: 0 6px 6px 0;
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            line-height: 1.5;
+            display: none;
+        }
+
+        .explanation.visible { display: block; }
+
+        .results {
+            display: none;
+            text-align: center;
+            padding: 3rem 2rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-top: 2rem;
+        }
+
+        .results.visible { display: block; }
+
+        .result-score {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-label {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .result-desc {
+            color: var(--text-dim);
+            max-width: 420px;
+            margin: 0 auto 2rem;
+        }
+
+        .result-link {
+            display: inline-block;
+            padding: 0.75rem 2rem;
+            background: var(--accent);
+            color: #000;
+            font-weight: 700;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: opacity 0.15s;
+        }
+
+        .result-link:hover { opacity: 0.85; }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.82rem;
+        }
+
+        footer a { color: var(--accent); text-decoration: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="badge">Week 22 &bull; 2026</div>
+        <h1>Cybercrime Quiz</h1>
+        <p>Test je kennis over het cybernieuws van 23 tot en met 29 mei 2026</p>
+    </header>
+
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+    <div class="score-display">Score: <span id="scoreDisplay">0</span> / 20</div>
+
+    <div id="quizContainer"></div>
+    <div class="results" id="results">
+        <div class="result-score" id="finalScore"></div>
+        <div class="result-label" id="finalLabel"></div>
+        <div class="result-desc" id="finalDesc"></div>
+        <a href="https://www.ccinfo.nl" class="result-link">Meer cybercrime nieuws op ccinfo.nl</a>
+    </div>
+
+    <footer>
+        <p>Cybercrimeinfo Quiz WK22-2026 &bull; <a href="https://www.ccinfo.nl">ccinfo.nl</a> &bull; 31 mei 2026</p>
+    </footer>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "Welk zakenreisbureau uit Utrecht werd eind mei door de groep ShinyHunters geclaimd, met een vermeende buit van meer dan 700.000 Salesforce records?",
+            options: ["BCD Travel", "TUI Nederland", "Sundio Group", "Travix"],
+            correct: 0,
+            explanation: "ShinyHunters claimde meer dan 700.000 Salesforce records van BCD Travel uit Utrecht en hanteerde een Pay or Leak model met deadline 1 juni 2026. BCD Travel bedient klanten in meer dan 170 landen."
+        },
+        {
+            q: "Het moederbedrijf van IKEA, INGKA Group, werd vermeend getroffen door de groep LAPSUSS. In welke Nederlandse stad staat het hoofdkantoor?",
+            options: ["Delft", "Leiden", "Amsterdam", "Eindhoven"],
+            correct: 1,
+            explanation: "INGKA Group, de grootste IKEA franchisenemer, heeft zijn hoofdkantoor in Leiden. LAPSUSS claimde 180 GB interne data en veilde die met een startbod van 100.000 dollar."
+        },
+        {
+            q: "Welk Belgisch ziekenfonds met ongeveer 4,5 miljoen leden werd eind mei vermeend doelwit van een darkweb actor?",
+            options: ["De Voorzorg", "Solidaris", "Christelijke Mutualiteit", "Liberale Mutualiteit"],
+            correct: 2,
+            explanation: "De Christelijke Mutualiteit, het grootste ziekenfonds van Belgie met circa 4,5 miljoen leden, werd vermeend doelwit van een darkweb actor."
+        },
+        {
+            q: "Hoeveel gebruikersaccounts van de Amsterdamse woningcorporatie Stadgenoot werden vermeend te koop aangeboden op het darkweb?",
+            options: ["30.000", "150.000", "1,2 miljoen", "472.000"],
+            correct: 3,
+            explanation: "Van Stadgenoot werden ongeveer 472.000 gebruikersaccounts van het portaal mijn.stadgenoot.nl vermeend aangeboden. Stadgenoot beheert circa 30.000 sociale huurwoningen in Amsterdam."
+        },
+        {
+            q: "Welke kwetsbaarheid in Ghost CMS wordt actief misbruikt in de ClickFix campagne tegen meer dan 700 websites?",
+            options: ["CVE-2026-26980", "CVE-2026-45659", "CVE-2018-5999", "CVE-2026-35616"],
+            correct: 0,
+            explanation: "CVE-2026-26980 is een SQL injectie in Ghost CMS (CVSS 9.4) die actief wordt misbruikt in de ClickFix campagne. Onder de getroffen sites zaten Harvard, Oxford en DuckDuckGo. De fix zit in versie 6.19.1."
+        },
+        {
+            q: "Hoe heet de nieuwe side channel aanval die websitebezoekers bespioneert via de activiteit van de SSD?",
+            options: ["Spectre", "FROST", "Rowhammer", "PLATYPUS"],
+            correct: 1,
+            explanation: "FROST is een nieuwe side channel aanval die via JavaScript en het Origin Private File System (OPFS) de SSD activiteit meet om bezoekers te bespioneren."
+        },
+        {
+            q: "Het RondoDox botnet misbruikt sinds 17 mei een verouderde kwetsbaarheid in oudere ASUS routers. Welke?",
+            options: ["CVE-2026-26980", "CVE-2025-55182", "CVE-2018-5999", "CVE-2026-33825"],
+            correct: 2,
+            explanation: "RondoDox misbruikt CVE-2018-5999 in oudere ASUS routers, een kwetsbaarheid met CVSS score 9.8. Er staan meer dan een miljoen ASUS routers online."
+        },
+        {
+            q: "Onder welk pseudoniem publiceerde een onderzoeker zes Windows zero days, waaronder BlueHammer, tegen de wil van Microsoft?",
+            options: ["mrperfect", "ShadowByt3S", "GHOST STADIUM", "Nightmare Eclipse"],
+            correct: 3,
+            explanation: "De pseudonieme onderzoeker Nightmare Eclipse publiceerde zes Windows zero days, waaronder BlueHammer met kenmerk CVE-2026-33825, na een conflict met Microsoft."
+        },
+        {
+            q: "Welke afpersingsgroep zat achter de datalekken bij zowel 7-Eleven als cruisebedrijf Carnival?",
+            options: ["LockBit", "ShinyHunters", "DragonForce", "Everest"],
+            correct: 1,
+            explanation: "ShinyHunters zat achter het datalek bij 7-Eleven met 185.300 getroffen personen en claimde ook het datalek bij Carnival, met paspoort en rijbewijsgegevens van bijna 6 miljoen personen."
+        },
+        {
+            q: "Onder welke naam volgt Microsoft de operators achter de ransomware The Gentlemen?",
+            options: ["Storm-2697", "UNC1549", "Storm-0558", "Scattered Spider"],
+            correct: 0,
+            explanation: "Microsoft volgt de operators achter The Gentlemen onder de naam Storm-2697. De ransomware is geschreven in Go en geobfusceerd met Garble."
+        },
+        {
+            q: "Welke phishingcampagne richt zich met meer dan 300 valse domeinen op fans van het WK voetbal van 2026?",
+            options: ["Luna Moth", "Kali365", "GHOST STADIUM", "GREYVIBE"],
+            correct: 2,
+            explanation: "GHOST STADIUM zet meer dan 300 valse domeinen in tegen fans van het WK voetbal 2026. Group-IB telde rond de FIFA fraude meer dan 3.500 frauduleuze domeinen."
+        },
+        {
+            q: "Welke ransomwaregroep, bekend van aanvallen op Marks en Spencer en Co-op, claimde de Nederlandse bedrijven saver.nl en Dunas Groen?",
+            options: ["LockBit 5.0", "DragonForce", "PLAY", "The Gentlemen"],
+            correct: 1,
+            explanation: "DragonForce, internationaal bekend door aanvallen op de Britse retailers Marks en Spencer en Co-op, claimde saver.nl, hoveniersbedrijf Dunas Groen en onderzoeksbureau Profundo."
+        },
+        {
+            q: "Hoe heet de beheerder van de darkweb marktplaats IntelBroker die in Frankrijk werd gearresteerd op verzoek van de Amerikaanse justitie?",
+            options: ["Kai West", "Michele Spagnuolo", "Troy Murray", "Jacob Baines"],
+            correct: 0,
+            explanation: "Kai West, beheerder van IntelBroker, werd in Frankrijk gearresteerd. De FBI koppelde hem via een undercoveroperatie waarbij hij 250 dollar in Bitcoin aan zijn Coinbase account verbond. Hij verkocht data uitsluitend via Monero."
+        },
+        {
+            q: "Hoeveel besmette apparaten telde het botnet, gelinkt aan de proxydienst Asocks, dat Nederlandse autoriteiten ontmantelden?",
+            options: ["800.000", "3 miljoen", "17 miljoen", "569.000"],
+            correct: 2,
+            explanation: "Het ontmantelde botnet telde 17 miljoen besmette apparaten. Er werden meer dan 200 servers in beslag genomen bij een Nederlandse provider. Lokale media koppelden het aan de proxydienst Asocks."
+        },
+        {
+            q: "In welke Gelderse plaats werd een 35-jarige man aangehouden voor de hack bij voetbalclub Ajax?",
+            options: ["Almere", "Enschede", "Den Haag", "Buren"],
+            correct: 3,
+            explanation: "Een 35-jarige man uit het Gelderse Buren werd aangehouden voor de hack bij Ajax in maart, waarbij gegevens van tienduizenden fans werden ingezien."
+        },
+        {
+            q: "De Oekraiense veiligheidsdienst SBU vernietigde een inlichtingenknooppunt van de FSB. In welke Russische regio lag dat?",
+            options: ["Krasnodar Krai", "Rostov", "Koersk", "Belgorod"],
+            correct: 0,
+            explanation: "De SBU vernietigde met drones met lang bereik een elektronisch inlichtingenknooppunt van de FSB in Krasnodar Krai, district Temryuk. De operatie werd uitgevoerd door het Alpha centrum."
+        },
+        {
+            q: "Hoe heet de Russischtalige dreigingsactor die sinds augustus 2025 AI inzet bij cyberaanvallen op Oekraine?",
+            options: ["Nimbus Manticore", "GREYVIBE", "MuddyWater", "Cloud Atlas"],
+            correct: 1,
+            explanation: "GREYVIBE is een voorheen ongedocumenteerde Russischtalige dreigingsactor die volgens WithSecure sinds augustus 2025 AI platforms zoals ChatGPT en Gemini inzet bij aanvallen op Oekraine."
+        },
+        {
+            q: "Welke pro Iraanse hackersgroep viel in maart pinbedrijf Verifone aan, wat De Nederlandsche Bank op scherp zette?",
+            options: ["Lazarus", "MuddyWater", "Handala", "Nimbus Manticore"],
+            correct: 2,
+            explanation: "De pro Iraanse groep Handala viel in maart 2026 pinbedrijf Verifone aan. DNB president Olaf Sleijpen noemde het incident een gamechanger vanwege de rol van AI."
+        },
+        {
+            q: "De Nederlandse overheid blokkeerde de overname van Solvinity, host van DigiD en MijnOverheid. Welk Amerikaans bedrijf wilde overnemen?",
+            options: ["Broadcom", "Microsoft", "IBM", "Kyndryl"],
+            correct: 3,
+            explanation: "Het kabinet verbood de overname van Solvinity, dat DigiD en MijnOverheid host, door het Amerikaanse Kyndryl vanwege soevereiniteitsrisico's."
+        },
+        {
+            q: "Welk aandeel Belgische bedrijven kreeg volgens het rapport van Proximus NXT het afgelopen jaar te maken met een cyberincident?",
+            options: ["de helft", "twee op de drie", "een op tien", "een op de vijf"],
+            correct: 3,
+            explanation: "Volgens het zevende cybersecurityrapport van Proximus NXT kreeg een op de vijf Belgische bedrijven (20 procent) het afgelopen jaar te maken met een cyberincident. Slechts vijftien procent denkt onder NIS2 te vallen."
+        },
+    ];
+
+    let score = 0;
+    let answered = 0;
+
+    function render() {
+        const container = document.getElementById('quizContainer');
+        container.innerHTML = questions.map((q, i) => `
+            <div class="question-card" id="card-${i}">
+                <div class="question-number">Vraag ${i + 1} van ${questions.length}</div>
+                <div class="question-text">${q.q}</div>
+                <div class="options">
+                    ${q.options.map((opt, j) => `
+                        <button class="option" id="opt-${i}-${j}" onclick="answer(${i}, ${j})">
+                            <span class="option-letter">${['A','B','C','D'][j]}</span>
+                            <span>${opt}</span>
+                        </button>
+                    `).join('')}
+                </div>
+                <div class="explanation" id="exp-${i}">${q.explanation}</div>
+            </div>
+        `).join('');
+    }
+
+    function answer(qi, chosen) {
+        const q = questions[qi];
+        const buttons = document.querySelectorAll(`#card-${qi} .option`);
+        buttons.forEach(btn => btn.disabled = true);
+
+        if (chosen === q.correct) {
+            buttons[chosen].classList.add('correct');
+            score++;
+            document.getElementById('scoreDisplay').textContent = score;
+        } else {
+            buttons[chosen].classList.add('wrong');
+            buttons[q.correct].classList.add('correct');
+        }
+
+        document.getElementById(`exp-${qi}`).classList.add('visible');
+        answered++;
+
+        const pct = (answered / questions.length) * 100;
+        document.getElementById('progress').style.width = pct + '%';
+
+        if (answered === questions.length) {
+            setTimeout(showResults, 800);
+        }
+    }
+
+    function showResults() {
+        document.getElementById('results').classList.add('visible');
+        document.getElementById('finalScore').textContent = score + '/20';
+        let label, desc;
+        if (score >= 18) { label = 'Uitstekend!'; desc = 'Je hebt het cybernieuws van week 21 op de voet gevolgd. Indrukwekkend!'; }
+        else if (score >= 14) { label = 'Goed gedaan!'; desc = 'Sterke prestatie. Je bent goed op de hoogte van cybersecurity-ontwikkelingen.'; }
+        else if (score >= 10) { label = 'Niet slecht!'; desc = 'Redelijke score. Volg ccinfo.nl dagelijks voor meer diepgang.'; }
+        else { label = 'Blijf oefenen!'; desc = 'De wereld van cybercrime verandert snel. Lees dagelijks mee op ccinfo.nl.'; }
+        document.getElementById('finalLabel').textContent = label;
+        document.getElementById('finalDesc').textContent = desc;
+        document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    render();
+</script>
+</body>
+</html>
